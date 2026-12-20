@@ -1,0 +1,18 @@
+:root {
+  --bg: 248 250 252; --surface: 255 255 255; --surface-muted: 241 245 249; --border: 226 232 240;
+  --text: 15 23 42; --text-muted: 100 116 139;
+  --primary: 79 70 229; --primary-soft: 238 242 255; --primary-fg: 255 255 255;
+  --accent: 13 148 136;
+  --success: 22 163 74; --warning: 217 119 6; --danger: 220 38 38;
+  /* AA-safe text tones for status colours on light surfaces */
+  --success-fg: 21 128 61; --warning-fg: 180 83 9; --danger-fg: 185 28 28;
+  --radius: 12px;
+  color-scheme: light;
+}
+.dark {
+  --bg: 2 6 23; --surface: 15 23 42; --surface-muted: 30 41 59; --border: 51 65 85;
+  --text: 241 245 249; --text-muted: 148 163 184;
+  --primary: 129 140 248; --primary-soft: 30 27 75; --primary-fg: 2 6 23; --accent: 45 212 191;
+  --success-fg: 74 222 128; --warning-fg: 251 191 36; --danger-fg: 248 113 113;
+  color-scheme: dark;
+}

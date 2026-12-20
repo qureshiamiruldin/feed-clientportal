@@ -1,0 +1,17 @@
+import { z } from 'zod';
+import type { WorkspaceRepository } from '../../domain/repositories/WorkspaceRepository';
+import type { WorkspaceDataSource } from '../datasources/workspaceRemote';
+import { FeedModel, RunModel, toFeed, toRun, toUpload, toWorkspace, UploadModel, WorkspaceModel } from '../models/FeedModels';
+
+export class WorkspaceRepositoryImpl implements WorkspaceRepository {
+  constructor(private readonly ds: WorkspaceDataSource) {}
+
+  listWorkspaces: WorkspaceRepository['listWorkspaces'] = async () => z.array(WorkspaceModel).parse(await this.ds.listWorkspaces()).map(toWorkspace);
+  createWorkspace: WorkspaceRepository['createWorkspace'] = async (name) => toWorkspace(WorkspaceModel.parse(await this.ds.createWorkspace(name)));
+  listFeeds: WorkspaceRepository['listFeeds'] = async (wid) => z.array(FeedModel).parse(await this.ds.listFeeds(wid)).map(toFeed);
+  createFeed: WorkspaceRepository['createFeed'] = async (wid, input) => toFeed(FeedModel.parse(await this.ds.createFeed(wid, input)));
+  getFeed: WorkspaceRepository['getFeed'] = async (fid) => toFeed(FeedModel.parse(await this.ds.getFeed(fid)));
+  uploadSource: WorkspaceRepository['uploadSource'] = async (fid, file) => toUpload(UploadModel.parse(await this.ds.uploadSource(fid, file)));
+  startRun: WorkspaceRepository['startRun'] = async (fid) => toRun(RunModel.parse(await this.ds.startRun(fid)));
+  listRuns: WorkspaceRepository['listRuns'] = async (fid) => z.array(RunModel).parse(await this.ds.listRuns(fid)).map(toRun);
+}

@@ -1,0 +1,525 @@
+{
+ "feed_id": "feed_lenora_gs_uk",
+ "generated_at": "2026-12-13T06:00:00Z",
+ "before_rules": {
+  "totals": {
+   "products": 1794,
+   "with_errors": 1794,
+   "warnings_only": 0,
+   "clean": 0,
+   "clean_share": 0.0
+  },
+  "findings": [
+   {
+    "id": "chk_1",
+    "check": "shipping_weight has no unit",
+    "field": "shipping_weight",
+    "severity": "error",
+    "rows": 1609,
+    "share": 89.7,
+    "samples": [
+     {
+      "id": "SHETR0012_W",
+      "value": "3.75"
+     },
+     {
+      "id": "SERSOLAS0001_W",
+      "value": "1.35"
+     },
+     {
+      "id": "SCBR0002_Y",
+      "value": "4"
+     },
+     {
+      "id": "SRG002_Y",
+      "value": "2"
+     },
+     {
+      "id": "SRGHAL0107_W",
+      "value": "6.5"
+     },
+     {
+      "id": "SP018_W",
+      "value": "1.7"
+     }
+    ]
+   },
+   {
+    "id": "chk_2",
+    "check": "item_group_id is empty",
+    "field": "item_group_id",
+    "severity": "error",
+    "rows": 185,
+    "share": 10.3,
+    "samples": [
+     {
+      "id": "srgsol0151",
+      "value": ""
+     },
+     {
+      "id": "srgsid0151",
+      "value": ""
+     },
+     {
+      "id": "shetr00011",
+      "value": ""
+     },
+     {
+      "id": "bset20",
+      "value": ""
+     },
+     {
+      "id": "sbr0025",
+      "value": ""
+     },
+     {
+      "id": "bset34",
+      "value": ""
+     }
+    ]
+   },
+   {
+    "id": "chk_3",
+    "check": "extra images include the shop logo",
+    "field": "additional_image_link",
+    "severity": "error",
+    "rows": 183,
+    "share": 10.2,
+    "samples": [
+     {
+      "id": "srgsol0151",
+      "value": "https://www.lenoradiamonds.co.uk/catalog/view/theme/default/img/home/Lenora_Logo"
+     },
+     {
+      "id": "srgsid0151",
+      "value": "https://www.lenoradiamonds.co.uk/srgsid0151/asd_qwe_yy_di_rnd_image_0001.jpg?v=9"
+     },
+     {
+      "id": "shetr00011",
+      "value": "https://www.lenoradiamonds.co.uk/shetr00011/asd_qwe_yy_di_rnd_image_0001.jpg?v=9"
+     },
+     {
+      "id": "bset20",
+      "value": "https://www.lenoradiamonds.co.uk/bs-bset20/asd_qwe_yy_di_rnd_image_0001.jpg?v=96"
+     },
+     {
+      "id": "sbr0025",
+      "value": "https://www.lenoradiamonds.co.uk/sbr0025/asd_qwe_ww_di_rnd_image_0001.jpg?v=974,"
+     },
+     {
+      "id": "bset34",
+      "value": "https://www.lenoradiamonds.co.uk/catalog/view/theme/default/img/home/Lenora_Logo"
+     }
+    ]
+   },
+   {
+    "id": "chk_4",
+    "check": "gender is empty",
+    "field": "gender",
+    "severity": "error",
+    "rows": 153,
+    "share": 8.5,
+    "samples": [
+     {
+      "id": "srgsol0151",
+      "value": ""
+     },
+     {
+      "id": "srgsid0151",
+      "value": ""
+     },
+     {
+      "id": "bset20",
+      "value": ""
+     },
+     {
+      "id": "bset34",
+      "value": ""
+     },
+     {
+      "id": "srghal0156",
+      "value": ""
+     },
+     {
+      "id": "silear0010",
+      "value": ""
+     }
+    ]
+   },
+   {
+    "id": "chk_5",
+    "check": "id shorter than 4 characters",
+    "field": "id",
+    "severity": "error",
+    "rows": 3,
+    "share": 0.2,
+    "samples": [
+     {
+      "id": "g",
+      "value": "g"
+     },
+     {
+      "id": "h",
+      "value": "h"
+     },
+     {
+      "id": "f",
+      "value": "f"
+     }
+    ]
+   },
+   {
+    "id": "chk_6",
+    "check": "custom_label_5 filled (not a Google field)",
+    "field": "custom_label_5",
+    "severity": "warning",
+    "rows": 1524,
+    "share": 84.9,
+    "samples": [
+     {
+      "id": "SHETR0012_W",
+      "value": "H-I"
+     },
+     {
+      "id": "SERSOLAS0001_W",
+      "value": "I"
+     },
+     {
+      "id": "SCBR0002_Y",
+      "value": "H-I"
+     },
+     {
+      "id": "SRG002_Y",
+      "value": "I"
+     },
+     {
+      "id": "SRGHAL0107_W",
+      "value": "I"
+     },
+     {
+      "id": "SP018_W",
+      "value": "I"
+     }
+    ]
+   },
+   {
+    "id": "chk_7",
+    "check": "variant link has no mtl= parameter",
+    "field": "link",
+    "severity": "warning",
+    "rows": 302,
+    "share": 16.8,
+    "samples": [
+     {
+      "id": "SRGHAL0107_W",
+      "value": "https://www.lenoradiamonds.co.uk/product/elegant-double-halo-high-setting-round-"
+     },
+     {
+      "id": "LDRG009_PL",
+      "value": "https://www.lenoradiamonds.co.uk/product/toi-et-moi-4-prong-round-cut-halo-diamo"
+     },
+     {
+      "id": "SRGSOL0138_PL",
+      "value": "https://www.lenoradiamonds.co.uk/product/tapered-shoulder-v-prong-round-solitair"
+     },
+     {
+      "id": "LDCP0003_Y",
+      "value": "https://www.lenoradiamonds.co.uk/product/starlight-4-prong-round-cut-full-eterni"
+     },
+     {
+      "id": "SRGSID0121_W",
+      "value": "https://www.lenoradiamonds.co.uk/product/timeless-4-prong-round-side-stone-diamo"
+     },
+     {
+      "id": "SRGSOL0013_W",
+      "value": "https://www.lenoradiamonds.co.uk/product/sideways-tension-set-oval-solitaire-dia"
+     }
+    ]
+   },
+   {
+    "id": "chk_8",
+    "check": "description contains 'Engagment'",
+    "field": "description",
+    "severity": "warning",
+    "rows": 250,
+    "share": 13.9,
+    "samples": [
+     {
+      "id": "SRGHAL0107_W",
+      "value": "Elegant Double Halo High Setting Round Side Stone Diamond Halo Engagment Ring cr"
+     },
+     {
+      "id": "SRGSOL0138_PL",
+      "value": "Tapered Shoulder V Prong Round Solitaire Diamond Engagment Ring crafted in White"
+     },
+     {
+      "id": "SRGSID0121_W",
+      "value": "Timeless Prong Set Round Side Stone Diamond Engagment Ring crafted in White Gold"
+     },
+     {
+      "id": "SRGSOL0013_W",
+      "value": "Sideways Tension Set Oval Solitaire Diamond Engagment Ring crafted in White Gold"
+     },
+     {
+      "id": "SRGSID0006_Y",
+      "value": "Signature Prong Set Round And Marquise Cut Side Stone Diamond Engagment Ring cra"
+     },
+     {
+      "id": "SHRG0088_W",
+      "value": "Prong Set High Set Halo Engagment Ring In 9K White Gold crafted in White Gold, Y"
+     }
+    ]
+   },
+   {
+    "id": "chk_9",
+    "check": "title contains 'Engagment'",
+    "field": "title",
+    "severity": "warning",
+    "rows": 248,
+    "share": 13.8,
+    "samples": [
+     {
+      "id": "SRGHAL0107_W",
+      "value": "Elegant Double Halo High Setting Round Side Stone Diamond Halo Engagment Ring in"
+     },
+     {
+      "id": "SRGSOL0138_PL",
+      "value": "Tapered Shoulder V Prong Round Solitaire Diamond Engagment Ring in 9K White Gold"
+     },
+     {
+      "id": "SRGSID0121_W",
+      "value": "Timeless Prong Set Round Side Stone Diamond Engagment Ring in 9K Yellow Gold"
+     },
+     {
+      "id": "SRGSOL0013_W",
+      "value": "Sideways Tension Set Oval Solitaire Diamond Engagment Ring in 9K White Gold"
+     },
+     {
+      "id": "SRGSID0006_Y",
+      "value": "Signature Prong Set Round And Marquise Cut Side Stone Diamond Engagment Ring in "
+     },
+     {
+      "id": "SHRG0088_W",
+      "value": "Prong Set High Set Halo Engagment Ring In 9K White Gold"
+     }
+    ]
+   },
+   {
+    "id": "chk_10",
+    "check": "google_product_category is empty",
+    "field": "google_product_category",
+    "severity": "warning",
+    "rows": 181,
+    "share": 10.1,
+    "samples": [
+     {
+      "id": "srgsol0151",
+      "value": ""
+     },
+     {
+      "id": "srgsid0151",
+      "value": ""
+     },
+     {
+      "id": "shetr00011",
+      "value": ""
+     },
+     {
+      "id": "bset20",
+      "value": ""
+     },
+     {
+      "id": "sbr0025",
+      "value": ""
+     },
+     {
+      "id": "bset34",
+      "value": ""
+     }
+    ]
+   },
+   {
+    "id": "chk_11",
+    "check": "product_type is empty",
+    "field": "product_type",
+    "severity": "warning",
+    "rows": 181,
+    "share": 10.1,
+    "samples": [
+     {
+      "id": "srgsol0151",
+      "value": ""
+     },
+     {
+      "id": "srgsid0151",
+      "value": ""
+     },
+     {
+      "id": "shetr00011",
+      "value": ""
+     },
+     {
+      "id": "bset20",
+      "value": ""
+     },
+     {
+      "id": "sbr0025",
+      "value": ""
+     },
+     {
+      "id": "bset34",
+      "value": ""
+     }
+    ]
+   }
+  ]
+ },
+ "after_rules": {
+  "totals": {
+   "products": 1794,
+   "with_errors": 0,
+   "warnings_only": 181,
+   "clean": 1613,
+   "clean_share": 89.9
+  },
+  "findings": [
+   {
+    "id": "chk_1",
+    "check": "product_type is empty",
+    "field": "product_type",
+    "severity": "warning",
+    "rows": 181,
+    "share": 10.1,
+    "samples": [
+     {
+      "id": "srgsol0151",
+      "value": ""
+     },
+     {
+      "id": "srgsid0151",
+      "value": ""
+     },
+     {
+      "id": "shetr00011",
+      "value": ""
+     },
+     {
+      "id": "bset20",
+      "value": ""
+     },
+     {
+      "id": "sbr0025",
+      "value": ""
+     },
+     {
+      "id": "bset34",
+      "value": ""
+     }
+    ]
+   },
+   {
+    "id": "chk_2",
+    "check": "google_product_category is empty",
+    "field": "google_product_category",
+    "severity": "warning",
+    "rows": 4,
+    "share": 0.2,
+    "samples": [
+     {
+      "id": "shetr0036",
+      "value": ""
+     },
+     {
+      "id": "srgsid0027",
+      "value": ""
+     },
+     {
+      "id": "shetr0035",
+      "value": ""
+     },
+     {
+      "id": "srgpbm0009",
+      "value": ""
+     }
+    ]
+   }
+  ]
+ },
+ "rules_applied": [
+  {
+   "order": 1,
+   "name": "Metal label",
+   "rows_changed": 1609
+  },
+  {
+   "order": 2,
+   "name": "Broken id",
+   "rows_changed": 3
+  },
+  {
+   "order": 3,
+   "name": "Second-source rows",
+   "rows_changed": 185
+  },
+  {
+   "order": 4,
+   "name": "Spelling in title",
+   "rows_changed": 248
+  },
+  {
+   "order": 4.1,
+   "name": "Spelling in description",
+   "rows_changed": 250
+  },
+  {
+   "order": 5,
+   "name": "Wrong metal in title",
+   "rows_changed": 1049
+  },
+  {
+   "order": 6,
+   "name": "No metal in title",
+   "rows_changed": 166
+  },
+  {
+   "order": 7,
+   "name": "Same value two ways (label 2)",
+   "rows_changed": 2
+  },
+  {
+   "order": 7.1,
+   "name": "Same value two ways (label 4)",
+   "rows_changed": 3
+  },
+  {
+   "order": 8,
+   "name": "Variant link",
+   "rows_changed": 302
+  },
+  {
+   "order": 9,
+   "name": "Logo in extra images",
+   "rows_changed": 183
+  },
+  {
+   "order": 10,
+   "name": "Missing gender (default assumed: female)",
+   "rows_changed": 153
+  },
+  {
+   "order": 11,
+   "name": "Weight unit (grams assumed)",
+   "rows_changed": 1609
+  },
+  {
+   "order": 12,
+   "name": "No identifiers",
+   "rows_changed": 1609
+  },
+  {
+   "order": 13,
+   "name": "Invalid fields + helpers",
+   "rows_changed": 1794
+  }
+ ]
+}

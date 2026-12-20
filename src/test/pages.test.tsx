@@ -1,0 +1,153 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { fakeDeps, renderApp } from './render';
+
+describe('auth flow', () => {
+  it('redirects / to /login when logged out, logs in, and returns to the page', async () => {
+    const { router } = renderApp('/health', fakeDeps({ user: null }));
+    await screen.findByRole('heading', { name: 'Log in' });
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.search).toContain('next=%2Fhealth');
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Email'), 'demo@rulecraft.app');
+    await user.type(screen.getByLabelText('Password'), 'Demo1234!');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    await screen.findByRole('heading', { name: 'Feed health' });
+    expect(router.state.location.pathname).toBe('/health');
+  });
+
+  it('shows validation errors and server errors on login', async () => {
+    renderApp('/login', fakeDeps({ user: null }));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Log in' }));
+    expect(await screen.findByText('Enter your email')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Email'), 'demo@rulecraft.app');
+    await user.type(screen.getByLabelText('Password'), 'wrong');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password.');
+  });
+
+  it('signup validates fields and logs the new user in', async () => {
+    const { router } = renderApp('/signup', fakeDeps({ user: null }));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Enter your full name')).toBeInTheDocument();
+    expect(screen.getByText('You must accept the Terms')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Full name'), 'Ada Lovelace');
+    await user.type(screen.getByLabelText('Work email'), 'ada@example.com');
+    await user.type(screen.getByLabelText('Company name'), 'Analytical');
+    await user.type(screen.getByLabelText('Password'), 'Secret123');
+    await user.type(screen.getByLabelText('Confirm password'), 'Secret123');
+    await user.click(screen.getByRole('checkbox', { name: /Terms/ }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('heading', { name: 'Overview' });
+    expect(router.state.location.pathname).toBe('/');
+  });
+});
+
+describe('pages', () => {
+  it('Overview shows 89.9% clean, 0 errors, 181 warnings and 1,794 errors before', async () => {
+    renderApp('/');
+    expect(await screen.findByTestId('clean-share')).toHaveTextContent('89.9%');
+    expect(screen.getByText(/1,794 products checked/)).toHaveTextContent('0 errors');
+    expect(screen.getByText(/181 with warnings/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Before fixes: Errors 1,794/ })).toBeInTheDocument();
+    expect(screen.getByText('Metal label')).toBeInTheDocument();
+  });
+
+  it('Feed health lists sorted findings, expands samples, and switches tabs', async () => {
+    renderApp('/health');
+    const user = userEvent.setup();
+    expect(await screen.findByText('product_type is empty')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show sample products for product_type is empty/ }));
+    expect(screen.getByText('srgsol0151')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Before fixes' }));
+    const rows = await screen.findAllByRole('row');
+    expect(within(rows[1]!).getByText('shipping_weight has no unit')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('Error')).toBeInTheDocument();
+  });
+
+  it('Products searches, filters and opens the compare sheet for product h', async () => {
+    renderApp('/products');
+    const user = userEvent.setup();
+    expect(await screen.findByText('60 of 60')).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Search products' }), 'sersolrd0002h');
+    expect(screen.getByText('1 of 60')).toBeInTheDocument();
+    await user.click(screen.getByRole('row', { name: /Open 0.20ct SI2/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('female')).toBeInTheDocument();
+    expect(within(dialog).getAllByText('(changed)', { exact: false }).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('shows an error state with Retry when the repository fails', async () => {
+    renderApp('/health', fakeDeps({ user: { id: 'x', name: 'X', email: 'x@x.x', company: 'X' }, overrides: { feedRepository: { getAudit: async () => { throw new Error('boom'); } } } }));
+    expect(await screen.findByText('boom')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Retry/ })).toBeInTheDocument();
+  });
+});
+
+describe('feeds', () => {
+  it('Feeds lists the workspace feed and opens the add-feed sheet', async () => {
+    renderApp('/feeds');
+    const user = userEvent.setup();
+    expect(await screen.findByRole('heading', { name: 'Google Shopping · UK' })).toBeInTheDocument();
+    expect(screen.getByText('1,794')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /Add feed/ })[0]!);
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByLabelText('Feed name')).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Create feed and continue' })).toBeDisabled();
+  });
+
+  it('shows "No feed yet" when the workspace has no feeds', async () => {
+    renderApp('/', fakeDeps({ user: { id: 'x', name: 'X', email: 'x@x.x', company: 'X' }, overrides: { workspaceRepository: { ...fakeDeps().workspaceRepository, listFeeds: async () => [] } } }));
+    expect(await screen.findByText('No feed yet')).toBeInTheDocument();
+  });
+
+
+});
+
+describe('CSV upload', () => {
+  it('uploads a file and shows the columns, sample and warnings to check', async () => {
+    const base = fakeDeps().workspaceRepository;
+    const deps = fakeDeps({
+      user: { id: 'x', name: 'X', email: 'x@x.x', company: 'X' },
+      overrides: {
+        workspaceRepository: {
+          ...base,
+          uploadSource: async () => ({
+            source: { id: 'imp', filename: 'export.csv', columns: ['id', 'title'], rowCount: 2, sizeBytes: 30, createdAt: '2026-12-20T12:00:00Z' },
+            sample: [{ id: 'A1', title: 'Bague élégante' }],
+            run: null,
+            encoding: 'windows-1252',
+            delimiter: ';',
+            warnings: ['1 row had more values than there are columns (first on line 3); the extra values were ignored.'],
+          }),
+        },
+      },
+    });
+    renderApp('/feeds', deps);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Upload new file/ }));
+    const sheet = await screen.findByRole('dialog');
+    await user.upload(within(sheet).getByLabelText('Product file'), new File(['id;title\nA1;x'], 'export.csv', { type: 'text/csv' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Upload and run checks' }));
+    expect(await within(sheet).findByText('Bague élégante')).toBeInTheDocument();
+    expect(within(sheet).getByText(/Read as WINDOWS-1252, separated by semicolons/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/1 row had more values/)).toBeInTheDocument();
+  });
+
+  it('refuses files over 10 MB before uploading', async () => {
+    renderApp('/feeds');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Upload new file/ }));
+    const sheet = await screen.findByRole('dialog');
+    const big = new File(['x'], 'big.csv', { type: 'text/csv' });
+    Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
+    await user.upload(within(sheet).getByLabelText('Product file'), big);
+    expect(within(sheet).getByRole('alert')).toHaveTextContent(/larger than 10 MB/);
+    expect(within(sheet).getByRole('button', { name: 'Upload and run checks' })).toBeDisabled();
+  });
+});

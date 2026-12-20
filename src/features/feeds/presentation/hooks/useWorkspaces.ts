@@ -5,7 +5,7 @@ import { useSelectionStore } from '@/core/state/selectionStore';
 import { isRunActive, type FeedSummary, type NewFeedInput } from '../../domain/entities/Feed';
 
 /** Query keys that hold one feed's results; refreshed when a run finishes. */
-const RESULT_KEYS = ['feed-health', 'overview', 'products'];
+const RESULT_KEYS = ['feed-health', 'overview', 'products', 'rules-preview'];
 export const refreshResults = (qc: QueryClient) => RESULT_KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 
 export function useWorkspaces() {
@@ -120,4 +120,9 @@ export function useRuns(feedId: string | null) {
     enabled: !!feedId,
     refetchInterval: (q) => (q.state.data?.some((r) => isRunActive(r)) ? 2000 : false),
   });
+}
+
+export function useDownloadXml() {
+  const { workspaceRepository } = useDeps();
+  return useMutation({ mutationFn: (feedId: string) => workspaceRepository.downloadXml(feedId) });
 }

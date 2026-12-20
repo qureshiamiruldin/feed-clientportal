@@ -89,7 +89,7 @@ describe('pages', () => {
   });
 });
 
-describe('feeds', () => {
+describe('feeds, rules and output', () => {
   it('Feeds lists the workspace feed and opens the add-feed sheet', async () => {
     renderApp('/feeds');
     const user = userEvent.setup();
@@ -106,7 +106,24 @@ describe('feeds', () => {
     expect(await screen.findByText('No feed yet')).toBeInTheDocument();
   });
 
+  it('Rules lists the rules, previews the selected rule and enables Publish after an edit', async () => {
+    renderApp('/rules');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Spelling in title/ }));
+    expect(await screen.findByText('LD-1001')).toBeInTheDocument();
+    expect(screen.getByText(/changes/).textContent).toContain('12 of 1,794');
+    const publish = screen.getByRole('button', { name: /Publish/ });
+    expect(publish).toBeDisabled();
+    await user.type(screen.getByLabelText('Rule name'), '!');
+    expect(publish).toBeEnabled();
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+  });
 
+  it('Output shows the latest run, the download button and the feed URL', async () => {
+    renderApp('/output');
+    expect(await screen.findByRole('button', { name: /Download XML/ })).toBeEnabled();
+    expect((screen.getByLabelText(/Feed URL/) as HTMLInputElement).value).toMatch(/\/public\/feeds\/mock$/);
+  });
 });
 
 describe('CSV upload', () => {

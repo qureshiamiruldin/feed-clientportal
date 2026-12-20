@@ -12,7 +12,7 @@ import prettier from 'eslint-config-prettier';
  * - presentation: domain + useDeps(), never data
  * - a feature never imports another feature's data or presentation
  */
-const FEATURES = ['auth', 'overview', 'feed-health', 'products', 'feeds'];
+const FEATURES = ['auth', 'overview', 'feed-health', 'products', 'feeds', 'rules'];
 const others = (f, layers) =>
   FEATURES.filter((o) => o !== f).flatMap((o) => layers.map((l) => `@/features/${o}/${l}/**`));
 

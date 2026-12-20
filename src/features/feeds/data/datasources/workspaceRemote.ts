@@ -17,5 +17,6 @@ export const workspaceRemote = {
     }),
   startRun: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/runs`, { method: 'POST', body: {} }),
   listRuns: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/runs`),
+  downloadXml: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/export.xml`, { responseType: 'blob' }),
 };
 export type WorkspaceDataSource = typeof workspaceRemote;

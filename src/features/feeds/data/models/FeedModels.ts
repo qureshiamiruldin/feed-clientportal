@@ -22,7 +22,7 @@ const SourceModel = z.object({ id: z.string(), filename: z.string().nullable(), 
 export const FeedModel = z.object({
   id: z.string(), workspaceId: z.string(), name: z.string(),
   channel: z.enum(['google_shopping', 'meta_catalog', 'custom']), country: z.string(), canEdit: z.boolean(),
-  source: SourceModel.nullable(), lastRun: RunModel.nullable(), publishedVersion: z.number().nullable(),
+  source: SourceModel.nullable(), lastRun: RunModel.nullable(), publishedVersion: z.number().nullable(), exportPath: z.string().nullable(),
 });
 
 export const UploadModel = z.object({

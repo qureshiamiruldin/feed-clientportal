@@ -7,8 +7,10 @@ import FeedHealthPage from '@/features/feed-health/presentation/pages/FeedHealth
 import ProductsPage from '@/features/products/presentation/pages/ProductsPage';
 import ProductDetailPage from '@/features/products/presentation/pages/ProductDetailPage';
 import FeedsPage from '@/features/feeds/presentation/pages/FeedsPage';
+import OutputPage from '@/features/feeds/presentation/pages/OutputPage';
 import { FeedPicker } from '@/features/feeds/presentation/components/FeedPicker';
 import { WorkspaceSwitcher } from '@/features/feeds/presentation/components/WorkspaceSwitcher';
+import RulesPage from '@/features/rules/presentation/pages/RulesPage';
 import { AppShell, type RouteHandle } from '@/core/ui/AppShell';
 import { PublicOnly } from './PublicOnly';
 import { RequireAuth } from './RequireAuth';
@@ -28,6 +30,8 @@ export const routes: RouteObject[] = [
           { path: '/health', element: <FeedHealthPage />, handle: h('Feed health') },
           { path: '/products', element: <ProductsPage />, handle: h('Products') },
           { path: '/products/:id', element: <ProductDetailPage />, handle: h('Products', 'Product') },
+          { path: '/rules', element: <RulesPage />, handle: h('Rules') },
+          { path: '/output', element: <OutputPage />, handle: h('Output') },
           { path: '/feeds', element: <FeedsPage />, handle: h('Feeds') },
         ],
       },

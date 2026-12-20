@@ -29,6 +29,8 @@ export interface FeedSummary {
   source: FeedSource | null;
   lastRun: Run | null;
   publishedVersion: number | null;
+  /** Path of the secret public feed URL (editors only). */
+  exportPath: string | null;
 }
 
 export interface NewFeedInput { name: string; channel: Channel; country: string }

@@ -14,4 +14,5 @@ export class WorkspaceRepositoryImpl implements WorkspaceRepository {
   uploadSource: WorkspaceRepository['uploadSource'] = async (fid, file) => toUpload(UploadModel.parse(await this.ds.uploadSource(fid, file)));
   startRun: WorkspaceRepository['startRun'] = async (fid) => toRun(RunModel.parse(await this.ds.startRun(fid)));
   listRuns: WorkspaceRepository['listRuns'] = async (fid) => z.array(RunModel).parse(await this.ds.listRuns(fid)).map(toRun);
+  downloadXml: WorkspaceRepository['downloadXml'] = async (fid) => z.instanceof(Blob).parse(await this.ds.downloadXml(fid));
 }

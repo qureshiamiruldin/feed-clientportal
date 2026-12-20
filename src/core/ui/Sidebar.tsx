@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { ChevronsLeft, ChevronsRight, Database, HeartPulse, LayoutDashboard, Layers, Package, Settings } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Database, FileOutput, HeartPulse, LayoutDashboard, Layers, ListChecks, Package, Settings } from 'lucide-react';
 import { APP_NAME } from '@/core/config/app';
 import { useUiStore } from '@/core/theme/uiStore';
 import { cn } from '@/core/utils/cn';
@@ -10,6 +10,8 @@ const NAV = [
   { to: '/', label: 'Overview', Icon: LayoutDashboard, end: true },
   { to: '/health', label: 'Feed health', Icon: HeartPulse, end: false },
   { to: '/products', label: 'Products', Icon: Package, end: false },
+  { to: '/rules', label: 'Rules', Icon: ListChecks, end: false },
+  { to: '/output', label: 'Output', Icon: FileOutput, end: false },
   { to: '/feeds', label: 'Feeds', Icon: Database, end: false },
 ];
 

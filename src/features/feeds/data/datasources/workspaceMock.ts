@@ -14,7 +14,7 @@ const state = {
   feeds: [{
     id: 'feed_lenora_gs_uk', workspaceId: 'ws_lenora', name: 'Google Shopping · UK', channel: 'google_shopping', country: 'GB', canEdit: true,
     source: { id: 'imp_1', filename: 'products.csv', columns: ['id', 'title', 'price', 'availability', 'brand', 'gender', 'material', 'link', 'image_link'], rowCount: 1794, sizeBytes: 2220314, createdAt: now },
-    lastRun: run('run_1'), publishedVersion: 1,
+    lastRun: run('run_1'), publishedVersion: 1, exportPath: '/public/feeds/mock',
   }] as Record<string, unknown>[],
 };
 const clone = <T,>(v: T): T => structuredClone(v);
@@ -30,7 +30,7 @@ export const workspaceMock: WorkspaceDataSource = {
   async listFeeds(wid: string) { await mockDelay(100, 200); return clone(state.feeds.filter((f) => f['workspaceId'] === wid)); },
   async createFeed(wid: string, input: NewFeedInput) {
     await mockDelay();
-    const feed = { id: `feed_${Date.now().toString(36)}`, workspaceId: wid, ...input, country: input.country.toUpperCase(), canEdit: true, source: null, lastRun: null, publishedVersion: null };
+    const feed = { id: `feed_${Date.now().toString(36)}`, workspaceId: wid, ...input, country: input.country.toUpperCase(), canEdit: true, source: null, lastRun: null, publishedVersion: null, exportPath: '/public/feeds/mock' };
     state.feeds.push(feed);
     return clone(feed);
   },
@@ -54,4 +54,8 @@ export const workspaceMock: WorkspaceDataSource = {
   },
   async startRun() { await mockDelay(); return run(`run_${Date.now()}`); },
   async listRuns() { await mockDelay(100, 200); return [run('run_1')]; },
+  async downloadXml() {
+    await mockDelay();
+    return new Blob(['<?xml version="1.0"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel></channel></rss>'], { type: 'application/xml' });
+  },
 };

@@ -10,4 +10,6 @@ export interface WorkspaceRepository {
   uploadSource(feedId: string, file: File): Promise<UploadResult>;
   startRun(feedId: string): Promise<Run>;
   listRuns(feedId: string): Promise<Run[]>;
+  /** Google Shopping XML of the latest run. */
+  downloadXml(feedId: string): Promise<Blob>;
 }

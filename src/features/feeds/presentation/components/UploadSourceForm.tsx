@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import { AlertTriangle, FileUp } from 'lucide-react';
 import { errorMessage } from '@/core/errors/AppError';
@@ -44,7 +45,7 @@ export function UploadSourceForm({ feedId, onDone }: { feedId: string; onDone?: 
       >
         <FileUp className="mx-auto mb-2 h-5 w-5 text-muted" />
         <p className="text-sm">{file ? <><span className="font-medium">{file.name}</span> · {formatNumber(Math.ceil(file.size / 1024))} KB</> : 'Drop a CSV or tab-separated file here'}</p>
-        <p className="mb-3 text-xs text-muted">Needs an <code>id</code> column. Up to 10 MB and 100,000 rows.</p>
+        <p className="mb-3 text-xs text-muted">Needs a product id column (id, sku or similar). Up to 10 MB and 100,000 rows.</p>
         <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values" className="sr-only" aria-label="Product file" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
         <Button type="button" variant="outline" size="sm" onClick={() => input.current?.click()}>Choose file</Button>
       </div>
@@ -63,13 +64,24 @@ export function UploadSourceForm({ feedId, onDone }: { feedId: string; onDone?: 
               {result.warnings.map((w) => <li key={w} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /> {w}</li>)}
             </ul>
           )}
-          <div className="flex flex-wrap gap-1">{result.source.columns.map((c) => <code key={c} className="rounded border border-border bg-surface-muted px-1.5 py-0.5 text-xs">{c}</code>)}</div>
+          {result.mapping && (result.mapping.added.length > 0 || result.mapping.missingRequired.length > 0) && (
+            <div className="space-y-1 rounded-md border border-border p-2 text-xs" aria-label="Column matching">
+              {result.mapping.added.length > 0 && (
+                <p>Matched automatically: {result.mapping.added.map((a) => `${a.column} → ${a.field}`).join(', ')}.</p>
+              )}
+              {result.mapping.missingRequired.length > 0 && (
+                <p className="text-[rgb(var(--warning-fg))]">No column found for {result.mapping.missingRequired.join(', ')}.</p>
+              )}
+              <Link to="/mapping" className="font-medium text-primary underline-offset-4 hover:underline">Review column mapping</Link>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-1">{result.source.fileColumns.map((c) => <code key={c} className="rounded border border-border bg-surface-muted px-1.5 py-0.5 text-xs">{c}</code>)}</div>
           <div className="max-h-56 overflow-auto rounded-md border border-border">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-surface-muted"><tr>{result.source.columns.slice(0, 6).map((c) => <th key={c} className="px-2 py-1 text-left font-medium">{c}</th>)}</tr></thead>
+              <thead className="sticky top-0 bg-surface-muted"><tr>{result.source.fileColumns.slice(0, 6).map((c) => <th key={c} className="px-2 py-1 text-left font-medium">{c}</th>)}</tr></thead>
               <tbody>
                 {result.sample.map((row, i) => (
-                  <tr key={i} className="border-t border-border">{result.source.columns.slice(0, 6).map((c) => <td key={c} className="max-w-[160px] truncate px-2 py-1">{row[c]}</td>)}</tr>
+                  <tr key={i} className="border-t border-border">{result.source.fileColumns.slice(0, 6).map((c) => <td key={c} className="max-w-[160px] truncate px-2 py-1">{row[c]}</td>)}</tr>
                 ))}
               </tbody>
             </table>

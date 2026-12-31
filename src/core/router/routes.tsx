@@ -8,6 +8,7 @@ import ProductsPage from '@/features/products/presentation/pages/ProductsPage';
 import ProductDetailPage from '@/features/products/presentation/pages/ProductDetailPage';
 import FeedsPage from '@/features/feeds/presentation/pages/FeedsPage';
 import OutputPage from '@/features/feeds/presentation/pages/OutputPage';
+import MappingPage from '@/features/feeds/presentation/pages/MappingPage';
 import { FeedPicker } from '@/features/feeds/presentation/components/FeedPicker';
 import { WorkspaceSwitcher } from '@/features/feeds/presentation/components/WorkspaceSwitcher';
 import RulesPage from '@/features/rules/presentation/pages/RulesPage';
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
           { path: '/products/:id', element: <ProductDetailPage />, handle: h('Products', 'Product') },
           { path: '/rules', element: <RulesPage />, handle: h('Rules') },
           { path: '/output', element: <OutputPage />, handle: h('Output') },
+          { path: '/mapping', element: <MappingPage />, handle: h('Column mapping') },
           { path: '/feeds', element: <FeedsPage />, handle: h('Feeds') },
         ],
       },

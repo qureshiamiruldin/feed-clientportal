@@ -15,6 +15,8 @@ export const workspaceRemote = {
       raw: file,
       contentType: /\.tsv$/i.test(file.name) ? 'text/tab-separated-values' : 'text/csv',
     }),
+  getMapping: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/mapping`),
+  saveMapping: (fid: string, map: Record<string, string>): Promise<unknown> => request(`/feeds/${enc(fid)}/mapping`, { method: 'PUT', body: { map } }),
   startRun: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/runs`, { method: 'POST', body: {} }),
   listRuns: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/runs`),
   downloadXml: (fid: string): Promise<unknown> => request(`/feeds/${enc(fid)}/export.xml`, { responseType: 'blob' }),

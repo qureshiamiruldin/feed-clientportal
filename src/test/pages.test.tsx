@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakeDeps, renderApp } from './render';
 
@@ -151,12 +151,13 @@ describe('CSV upload', () => {
         workspaceRepository: {
           ...base,
           uploadSource: async () => ({
-            source: { id: 'imp', filename: 'export.csv', columns: ['id', 'title'], rowCount: 2, sizeBytes: 30, createdAt: '2026-12-20T12:00:00Z' },
+            source: { id: 'imp', filename: 'export.csv', columns: ['id', 'title'], fileColumns: ['sku', 'title'], rowCount: 2, sizeBytes: 30, createdAt: '2026-12-20T12:00:00Z' },
             sample: [{ id: 'A1', title: 'Bague élégante' }],
             run: null,
             encoding: 'windows-1252',
             delimiter: ';',
             warnings: ['1 row had more values than there are columns (first on line 3); the extra values were ignored.'],
+            mapping: { added: [{ column: 'sku', field: 'id' }], missingRequired: ['price'] },
           }),
         },
       },
@@ -170,6 +171,27 @@ describe('CSV upload', () => {
     expect(await within(sheet).findByText('Bague élégante')).toBeInTheDocument();
     expect(within(sheet).getByText(/Read as WINDOWS-1252, separated by semicolons/)).toBeInTheDocument();
     expect(within(sheet).getByText(/1 row had more values/)).toBeInTheDocument();
+    expect(within(sheet).getByText('Matched automatically: sku → id.')).toBeInTheDocument();
+    expect(within(sheet).getByText('No column found for price.')).toBeInTheDocument();
+    expect(within(sheet).getByRole('link', { name: 'Review column mapping' })).toHaveAttribute('href', '/mapping');
+  });
+
+  it('Column mapping shows each column with examples, blocks clashes and saves', async () => {
+    renderApp('/mapping');
+    const user = userEvent.setup();
+    expect(await screen.findByRole('heading', { name: 'Column mapping' })).toBeInTheDocument();
+    expect(screen.getByText('1450.00 GBP')).toBeInTheDocument();
+    const save = screen.getByRole('button', { name: /Save and re-run audit/ });
+    expect(save).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText('Google field for material'), 'gtin');
+    await user.selectOptions(screen.getByLabelText('Google field for gender'), 'gtin');
+    expect(screen.getByText(/More than one column is mapped to gtin/)).toBeInTheDocument();
+    expect(save).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText('Google field for gender'), '');
+    expect(save).toBeEnabled();
+    await user.click(save);
+    await waitFor(() => expect(save).toBeDisabled());
+    expect(screen.getByLabelText('Google field for material')).toHaveValue('gtin');
   });
 
   it('refuses files over 10 MB before uploading', async () => {

@@ -126,3 +126,24 @@ export function useDownloadXml() {
   const { workspaceRepository } = useDeps();
   return useMutation({ mutationFn: (feedId: string) => workspaceRepository.downloadXml(feedId) });
 }
+
+/** The feed's columns and which Google field each one is used as. */
+export function useMapping(feedId: string | null) {
+  const { workspaceRepository } = useDeps();
+  return useQuery({ queryKey: ['mapping', feedId], queryFn: () => workspaceRepository.getMapping(feedId!), enabled: !!feedId });
+}
+
+/** Saves the mapping; the audit runs again, so the feed list and the rules' field list refresh. */
+export function useSaveMapping(feedId: string | null) {
+  const { workspaceRepository } = useDeps();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (map: Record<string, string>) => workspaceRepository.saveMapping(feedId!, map),
+    onSuccess: ({ mapping }) => {
+      qc.setQueryData(['mapping', feedId], mapping);
+      void qc.invalidateQueries({ queryKey: ['feeds'] });
+      void qc.invalidateQueries({ queryKey: ['feed', feedId] });
+      void qc.invalidateQueries({ queryKey: ['rules-suggestions'] });
+    },
+  });
+}

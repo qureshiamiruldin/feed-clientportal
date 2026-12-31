@@ -11,12 +11,13 @@ import { NoFeedState, QueryErrorState } from '@/core/ui/QueryErrorState';
 import { Textarea } from '@/core/ui/select';
 import { Skeleton } from '@/core/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
-import { newRuleId, type Rule, type RuleSet } from '../../domain/entities/Rule';
+import { newRuleId, type Rule, type RuleSet, type Suggestion } from '../../domain/entities/Rule';
 import { HistorySheet } from '../components/HistorySheet';
 import { LookupsEditor } from '../components/LookupsEditor';
 import { PreviewPane } from '../components/PreviewPane';
 import { RuleCard } from '../components/RuleCard';
-import { useDiscardDraft, useFeedInfo, usePreview, usePublish, useRules, useSaveDraft } from '../hooks/useRules';
+import { SuggestionsPanel } from '../components/SuggestionsPanel';
+import { useDiscardDraft, useFeedInfo, usePreview, usePublish, useRules, useSaveDraft, useSuggestions } from '../hooks/useRules';
 
 const FIELDS_LIST_ID = 'rule-fields';
 
@@ -54,6 +55,8 @@ export default function RulesPage() {
   const canPublish = canEdit && (dirty || !!rules.data?.hasUnpublishedChanges);
   const selected = edit?.rules.find((r) => r.id === selectedId);
   const preview = usePreview(feedId, edit ? { ...edit, focusRuleId: selectedId ?? undefined, lookupId: lookupId.trim() || undefined, onlyChanged } : null);
+  const suggestions = useSuggestions(feedId, edit, !!feed.data?.source);
+  const openSuggestions = suggestions.data?.suggestions.length ?? 0;
   const reports = useMemo(() => new Map((preview.data?.rules ?? []).map((r) => [r.id, r])), [preview.data]);
   const fields = useMemo(() => {
     const s = new Set(feed.data?.source?.columns ?? []);
@@ -84,6 +87,22 @@ export default function RulesPage() {
     const id = newRuleId();
     setRules([...edit.rules, { id, name: 'New rule', order: edit.rules.length + 1, status: 'published', condition: null, actions: [{ type: 'tidy', target: 'title' }] }]);
     setSelectedId(id);
+  };
+  const addSuggestion = (sg: Suggestion) => {
+    // Lookup tables keep their names unless the draft already has a different table with that name.
+    const lookups = { ...edit.lookups };
+    const renames: Record<string, string> = {};
+    for (const [name, table] of Object.entries(sg.lookups)) {
+      let n = name;
+      for (let i = 2; lookups[n] && JSON.stringify(lookups[n]) !== JSON.stringify(table); i++) n = `${name}_${i}`;
+      lookups[n] = table;
+      if (n !== name) renames[name] = n;
+    }
+    const actions = sg.rule.actions.map((a) => (a.type === 'lookup' && typeof a.table === 'string' && renames[a.table] ? { ...a, table: renames[a.table] } : a));
+    const id = newRuleId();
+    setEdit({ lookups, rules: [...edit.rules, { ...sg.rule, actions, id, order: edit.rules.length + 1, status: 'published' }] });
+    setSelectedId(id);
+    toast.success('Rule added at the end. Save the draft or publish to keep it.');
   };
   const saveDraft = () => save.mutate(edit, { onSuccess: () => toast.success('Draft saved'), onError: (e) => toast.error(errorMessage(e)) });
   const doDiscard = () =>
@@ -132,6 +151,7 @@ export default function RulesPage() {
           <TabsList>
             <TabsTrigger value="rules">Rules ({edit.rules.length})</TabsTrigger>
             <TabsTrigger value="lookups">Lookup tables ({Object.keys(edit.lookups).length})</TabsTrigger>
+            <TabsTrigger value="suggestions">Suggestions{openSuggestions ? ` (${openSuggestions})` : ''}</TabsTrigger>
           </TabsList>
           <TabsContent value="rules" className="space-y-2">
             {edit.rules.length === 0 && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">No rules yet. Add one to start fixing products.</p>}
@@ -155,6 +175,21 @@ export default function RulesPage() {
           </TabsContent>
           <TabsContent value="lookups">
             <Card className="p-4"><LookupsEditor value={edit.lookups} disabled={!canEdit} onChange={(lookups) => setEdit({ ...edit, lookups })} /></Card>
+          </TabsContent>
+          <TabsContent value="suggestions">
+            {feed.data?.source ? (
+              <SuggestionsPanel
+                key={feedId}
+                feedId={feedId!}
+                result={suggestions.data}
+                loading={suggestions.isFetching}
+                error={suggestions.isError ? errorMessage(suggestions.error) : null}
+                canEdit={canEdit}
+                onAdd={addSuggestion}
+              />
+            ) : (
+              <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">Upload the feed file to get suggestions.</p>
+            )}
           </TabsContent>
         </Tabs>
 

@@ -42,6 +42,28 @@ export const rulesMock: RulesDataSource = {
       focus: focus ? { ruleId: focus.id!, rowsChanged: 12, warnings: [], lookup: null, samples: [{ id: 'LD-1001', changed: true, changes: [{ field: 'title', before: 'Engagment Ring  Platinum', after: 'Engagement Ring Platinum' }] }] } : null,
     };
   },
+  async suggestions(fid, set: RuleSet) {
+    await mockDelay(200, 400); check(fid);
+    const has = (name: string) => set.rules.some((r) => r.name === name);
+    const all = [
+      {
+        id: 'mock_unit', checkId: 'chk_7', check: 'shipping_weight has no unit', field: 'shipping_weight', severity: 'error' as const,
+        title: 'Add "g" to shipping_weight', why: 'No product shows a unit, so grams are assumed. Check this is right.', confidence: 'medium' as const,
+        rule: { name: 'Unit for shipping_weight', condition: { field: 'shipping_weight', op: 'matches_regex' as const, value: '^\\d+(\\.\\d+)?$' }, actions: [{ type: 'add_end', target: 'shipping_weight', text: ' g' }] },
+        lookups: {}, failing: 1609, fixes: 1609, samples: [{ id: 'SHETR0012_W', field: 'shipping_weight', before: '3.75', after: '3.75 g' }],
+      },
+      {
+        id: 'mock_typo', checkId: 'chk_11', check: "title contains 'Engagment'", field: 'title', severity: 'error' as const,
+        title: 'Correct "engagment" to "Engagement" in title', why: '"Engagement" is used 252 times in this feed, so "engagment" looks like a typo.', confidence: 'high' as const,
+        rule: { name: 'Spelling in title', condition: { field: 'title', op: 'contains' as const, value: 'engagment' }, actions: [{ type: 'replace_text', target: 'title', find: 'engagment', with: 'Engagement' }] },
+        lookups: {}, failing: 248, fixes: 248, samples: [{ id: 'SRGHAL0107_W', field: 'title', before: 'Halo Engagment Ring in 9K White Gold', after: 'Halo Engagement Ring in 9K White Gold' }],
+      },
+    ];
+    return {
+      suggestions: all.filter((x) => !has(x.rule.name)),
+      unsolved: [{ checkId: 'chk_8', check: 'google_product_category is empty', field: 'google_product_category', failing: 181 }],
+    };
+  },
   async publish(fid, note) {
     await mockDelay(); check(fid);
     const v: RuleVersion = { version: state.versions.length + 1, note: note || null, publishedAt: new Date().toISOString(), publishedBy: 'Demo User', ruleCount: state.draft.rules.length, rules: clone(state.draft.rules), lookups: clone(state.draft.lookups) };

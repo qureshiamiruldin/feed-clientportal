@@ -41,6 +41,27 @@ export interface PreviewResult {
   rowCount: number;
   focus: null | { ruleId: string; rowsChanged: number; warnings: string[]; samples: SampleRow[]; lookup: SampleRow | null };
 }
+/** A rule proposed from the audit, already checked to fix products and break none. */
+export interface Suggestion {
+  id: string;
+  checkId: string;
+  check: string;
+  field: string;
+  severity: 'error' | 'warning';
+  title: string;
+  why: string;
+  confidence: 'high' | 'medium';
+  rule: Omit<Rule, 'id' | 'order' | 'status'>;
+  lookups: Lookups;
+  failing: number;
+  fixes: number;
+  samples: { id: string; field: string; before: string; after: string }[];
+}
+export interface SuggestionsResult {
+  suggestions: Suggestion[];
+  unsolved: { checkId: string; check: string; field: string; failing: number }[];
+}
+
 export interface PreviewRequest extends RuleSet { focusRuleId?: string; lookupId?: string; onlyChanged?: boolean }
 
 export const OPS: { op: Op; label: string; value: 'none' | 'text' | 'number' | 'list' | 'field' }[] = [

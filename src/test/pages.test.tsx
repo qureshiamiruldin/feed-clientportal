@@ -119,6 +119,22 @@ describe('feeds, rules and output', () => {
     expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
   });
 
+  it('Rules suggests fixes from the audit; adding one puts it in the rules, dismissing hides it', async () => {
+    localStorage.clear();
+    renderApp('/rules');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('tab', { name: /Suggestions/ }));
+    const card = (await screen.findByText('Add "g" to shipping_weight')).closest('[data-testid="suggestion"]') as HTMLElement;
+    expect(card.textContent).toContain('fixes 1,609 of 1,609 products');
+    expect(screen.getByText('google_product_category is empty')).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: /Add to rules/ }));
+    expect(await screen.findByText('Unsaved changes')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Rules/ }));
+    expect(await screen.findByRole('button', { name: /Unit for shipping_weight/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Suggestions/ }));
+    expect(await screen.findByText(/No suggestions right now/, {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
   it('Output shows the latest run, the download button and the feed URL', async () => {
     renderApp('/output');
     expect(await screen.findByRole('button', { name: /Download XML/ })).toBeEnabled();

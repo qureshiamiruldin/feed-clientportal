@@ -79,3 +79,17 @@ export function useVersions(feedId: string | null, enabled: boolean) {
   const { rulesRepository } = useDeps();
   return useQuery({ queryKey: ['rule-versions', feedId], queryFn: () => rulesRepository.versions(feedId!), enabled: !!feedId && enabled });
 }
+
+/** Rules proposed from the audit, worked out after the rules on screen (saved or not). */
+export function useSuggestions(feedId: string | null, set: RuleSet | null, enabled: boolean) {
+  const { rulesRepository } = useDeps();
+  const debounced = useDebounced(set ? JSON.stringify({ rules: set.rules, lookups: set.lookups }) : null, 700);
+  return useQuery({
+    queryKey: ['rules-suggestions', feedId, debounced],
+    queryFn: () => rulesRepository.suggestions(feedId!, JSON.parse(debounced!) as RuleSet),
+    enabled: enabled && !!feedId && !!debounced,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    retry: false,
+  });
+}

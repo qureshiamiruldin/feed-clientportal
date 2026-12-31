@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Lookups, PreviewResult, Rule, RulesState, RuleVersion } from '../../domain/entities/Rule';
+import type { Lookups, PreviewResult, Rule, RulesState, RuleVersion, SuggestionsResult } from '../../domain/entities/Rule';
 
 /** Rules are validated by the backend; here only the outer shape is checked. */
 const RuleModel = z.object({ name: z.string(), order: z.number(), actions: z.array(z.record(z.string(), z.unknown())) }).passthrough();
@@ -29,6 +29,21 @@ export const PreviewModel = z.object({
   rowCount: z.number(),
   focus: z.object({ ruleId: z.string(), rowsChanged: z.number(), warnings: z.array(z.string()), samples: z.array(Sample), lookup: Sample.nullable() }).nullable(),
 });
+
+export const SuggestionsModel = z.object({
+  suggestions: z.array(
+    z.object({
+      id: z.string(), checkId: z.string(), check: z.string(), field: z.string(), severity: z.enum(['error', 'warning']),
+      title: z.string(), why: z.string(), confidence: z.enum(['high', 'medium']),
+      rule: z.object({ name: z.string(), condition: z.unknown(), actions: z.array(z.record(z.unknown())) }).passthrough(),
+      lookups: z.record(z.record(z.string())),
+      failing: z.number(), fixes: z.number(),
+      samples: z.array(z.object({ id: z.string(), field: z.string(), before: z.string(), after: z.string() })),
+    }),
+  ),
+  unsolved: z.array(z.object({ checkId: z.string(), check: z.string(), field: z.string(), failing: z.number() })),
+});
+export const toSuggestions = (m: z.infer<typeof SuggestionsModel>): SuggestionsResult => m as SuggestionsResult;
 
 const asRules = (r: unknown[]) => r as Rule[];
 const asLookups = (l: unknown) => l as Lookups;
